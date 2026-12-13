@@ -32,6 +32,17 @@ export type Data = {
   stages: string[];
   roles: string[];
   means: number[];
+  bottlenecks?: {
+    total: number;
+    stages: {
+      name: string;
+      active: number;
+      blocked: number;
+      overdue: number;
+      excess: number;
+    }[];
+    files: { name: string; overdue: number; excess: number }[];
+  };
   rows: Case[];
 };
 export type View =

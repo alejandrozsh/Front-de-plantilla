@@ -347,12 +347,65 @@ export function Trace(props: Props) {
         </section>
       </>
     );
+  const summary = data.bottlenecks,
+    lead = summary?.stages[0],
+    file = summary?.files[0];
   if (view === "Fricciones")
     return (
       <>
         {heading(
           "Fricciones de CREA",
           "Horas que superan el SLA actual. La asignación indica quién lleva el expediente.",
+        )}
+        {summary && lead && (
+          <section className="panel pad">
+            <h2>
+              {summary.total > 0
+                ? "Mayor retraso · " + lead.name
+                : "Sin plazos vencidos"}
+            </h2>
+            {summary.total > 0 && (
+              <p>
+                {lead.excess.toFixed(2)} h de {summary.total.toFixed(2)} h
+                acumuladas en CREA (
+                {((100 * lead.excess) / summary.total).toFixed(1)} %).{" "}
+                {lead.overdue} de {lead.active} expedientes en {lead.name}{" "}
+                superan su plazo. {lead.blocked} tienen bloqueo, incluidos los
+                que aún están a tiempo.
+              </p>
+            )}
+            {file && (
+              <p>
+                Archivo con más horas fuera de plazo en toda el área ·{" "}
+                <b>{file.name}</b> · {file.excess.toFixed(2)} h en{" "}
+                {file.overdue} expedientes.
+              </p>
+            )}
+            <div className="actions">
+              {summary.total > 0 && (
+                <button
+                  className="btn"
+                  onClick={() => go("Expedientes", lead.name)}
+                >
+                  Abrir {lead.name}
+                  <ArrowRight size={15} />
+                </button>
+              )}
+              {file && (
+                <button
+                  className="btn"
+                  onClick={() => {
+                    setBy("Expedientes");
+                    setTerm(term === file.name ? "" : file.name);
+                  }}
+                >
+                  {term === file.name
+                    ? "Quitar filtro de archivo"
+                    : "Filtrar por archivo"}
+                </button>
+              )}
+            </div>
+          </section>
         )}
         <div className="pair">
           <Bars title="Retraso por responsable" rows={list} group={owner} />

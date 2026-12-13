@@ -54,6 +54,13 @@ type Results = {
   rows: Row[];
   options: { label: string; prefix: string }[];
   suggestion?: string | null;
+  nico?: string | null;
+  modelUsed?: boolean;
+  guide?: {
+    explanation: string;
+    choices: { label: string; query: string }[];
+    sources: { label: string; url: string }[];
+  };
   reason?: string;
   review?: boolean;
 };
@@ -428,7 +435,28 @@ export default function ExpertView() {
               </button>
             </div>
             {busy && <p role="status">{busy}</p>}
-            {results?.expert && (
+            {results?.guide && results.guide.choices.length > 0 && (
+              <div className="guide">
+                <h2>Confirma los datos de la mercancía</h2>
+                <p>{results.reason}</p>
+                <div className="actions">
+                  {results.guide.choices.map((choice) => (
+                    <button
+                      className="btn"
+                      disabled={!!busy}
+                      key={choice.label}
+                      onClick={() => {
+                        change(choice.query);
+                        search("", false, choice.query);
+                      }}
+                    >
+                      {choice.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {results?.expert && !results.guide && (
               <div className="guide">
                 <small>Especialista sugerido · {results.expert.chapter}</small>
                 <h2>{results.expert.name}</h2>
@@ -541,7 +569,10 @@ export default function ExpertView() {
                       <span>
                         {results.suggestion && (
                           <>
-                            <b>Propuesta · {results.suggestion}</b>
+                            <b>
+                              Propuesta · {results.suggestion}
+                              {results.nico ? " · NICO " + results.nico : ""}
+                            </b>
                             <br />
                           </>
                         )}
@@ -550,11 +581,34 @@ export default function ExpertView() {
                     )}
                   </div>
                 )}
+                {results.guide && (
+                  <div className="pad">
+                    <h2>Fundamento de la revisión</h2>
+                    <p>{results.guide.explanation}</p>
+                    <section className="sources">
+                      {results.guide.sources.map((s) => (
+                        <a key={s.label} {...external} href={s.url}>
+                          {s.label} ↗
+                        </a>
+                      ))}
+                    </section>
+                    {results.modelUsed && (
+                      <small>
+                        Se consultó Qwen sobre la opción filtrada por norma.
+                      </small>
+                    )}
+                    {results.nico && results.review && (
+                      <p>Alternativa condicionada a la confirmación</p>
+                    )}
+                  </div>
+                )}
                 {!results.rows.length ? (
-                  <Empty>
-                    Sin coincidencias. Verifica el código o añade la función,
-                    composición y modelo.
-                  </Empty>
+                  results.guide ? null : (
+                    <Empty>
+                      Sin coincidencias. Verifica el código o añade la función,
+                      composición y modelo.
+                    </Empty>
+                  )
                 ) : (
                   results.rows.map((r) => (
                     <button
@@ -562,8 +616,13 @@ export default function ExpertView() {
                       key={r.code}
                       onClick={() => select(r)}
                     >
-                      <b>{r.code}</b>
-                      <span>{r.description}</span>
+                      <b>
+                        {r.code}
+                        {results.nico ? " · NICO " + results.nico : ""}
+                      </b>
+                      <span>
+                        {results.nico ? r.nico[results.nico] : r.description}
+                      </span>
                       <small>
                         {r.sub === r.description
                           ? r.heading.slice(0, 105)
