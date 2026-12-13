@@ -1,0 +1,151 @@
+.expertgrid > section {
+  min-width: 0;
+}
+.fileIntake {
+  margin-top: 14px;
+  min-width: 0;
+}
+.dropTarget {
+  border-radius: 13px;
+  border: 1px dashed #7463ae;
+  background: linear-gradient(110deg, #24203980, #1b1d2c99);
+  transition:
+    background 0.16s,
+    border-color 0.16s;
+}
+.dropTarget:hover,
+.dropTarget.over {
+  background: var(--tint);
+  border-color: var(--purple);
+}
+.dropTarget.over {
+  box-shadow: 0 0 0 3px #aa96ff24;
+}
+.dropTarget button {
+  width: 100%;
+  min-height: 112px;
+  border-radius: 12px;
+  padding: 16px;
+  gap: 14px;
+  text-align: left;
+  font-size: 13px;
+}
+.dropTarget button > span {
+  pointer-events: none;
+}
+.dropTarget button strong {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+.dropTarget button span span {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.dropTarget button b {
+  color: var(--purple);
+  font-weight: 600;
+}
+.uploadSymbol {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--purple);
+  border: 1px solid #554681;
+  border-radius: 13px;
+  background: #302947;
+}
+.dropHint,
+.formatHelp,
+.readings small,
+.readings details {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.dropHint {
+  margin: 9px 0 2px;
+}
+.fileIntake summary {
+  cursor: pointer;
+  color: var(--purple);
+  width: fit-content;
+}
+.fileIntake details p {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.readings {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.readings li {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 10px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--bg);
+  font-size: 13px;
+}
+.readings img {
+  width: 60px;
+  height: 54px;
+  object-fit: contain;
+  background: white;
+  border-radius: 6px;
+}
+.readings li div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.readings strong,
+.readings small {
+  display: block;
+}
+.readings .readFailed,
+.readings .readFailed small {
+  color: var(--red);
+}
+.readings span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin: 5px 0;
+  font-size: 12px;
+}
+.readings .readOK {
+  color: var(--green);
+}
+.readings .checkRead {
+  color: var(--orange);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .readingSpin {
+    animation: readFile 1.5s linear infinite;
+  }
+  @keyframes readFile {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+@media (max-width: 520px) {
+  .dropTarget button {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+    padding: 14px;
+  }
+  .fileIntake .dropHint {
+    font-size: 11px;
+  }
+}

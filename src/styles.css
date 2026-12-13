@@ -1113,7 +1113,13 @@ dialog::backdrop {
 .mini aside {
   display: none;
 }
+.tabs button {
+  flex-shrink: 0;
+}
 .tabs {
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: thin;
   border-bottom: 1px solid var(--border);
   gap: 25px;
 }
@@ -1528,7 +1534,8 @@ textarea {
     gap: 9px;
   }
   .tabs {
-    gap: 14px;
+    flex-wrap: wrap;
+    gap: 8px 14px;
   }
   .tabs button {
     font-size: 12px;

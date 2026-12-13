@@ -103,7 +103,6 @@ export default function Validation() {
         </section>
         <section className="panel pad">
           <h2>Pruebas visuales iniciales</h2>
-          <p>Consulta la serie por capítulo en Imágenes.</p>
           <p>Lectura exacta de la etiqueta y propuestas del índice sin Qwen.</p>
           {data.quality.map((r) => (
             <div key={r.label} className="marketLine">

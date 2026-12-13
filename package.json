@@ -5,6 +5,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
+    "pruebas": "vite --mode pruebas --port 5174",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run"

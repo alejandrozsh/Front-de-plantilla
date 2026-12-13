@@ -38,9 +38,11 @@ Abre [AURA](http://127.0.0.1:5173). El proxy local redirige /api al backend. Par
 
 Para agregar un área, proporciona un adaptador de lectura delimitado por departamento en el backend, valida el acceso allí y conecta el selector de áreas. Reutiliza los componentes de gráficas y separa las reglas de cada operación. Ver [conexión GCP](docs/GCP.md).
 
-## Imágenes por capítulo
+## Carga de archivos
 
-Abre **Experto arancelario → Imágenes** para filtrar los ejemplos, ver errores y volver a probar una imagen o pregunta. Las imágenes se envían al mismo lector que los archivos del usuario. La API entrega resultados de desarrollo guardados. El [banco del backend](https://github.com/alejandrozsh/Backend-de-plantilla/tree/main/imagenes) incluye instrucciones para restaurar las fotos públicas y repetir las mediciones.
+En **Experto arancelario → Análisis** arrastra o selecciona hasta cuatro imágenes o PDF, con un máximo de 6 MB y 16 megapíxeles por imagen. El desplegable **Formatos compatibles** detalla las extensiones y los límites. Revisa el texto extraído antes de clasificar. Los fallos se muestran por archivo.
+
+La galería de muestras se reserva para desarrollo. El [banco de pruebas](https://github.com/alejandrozsh/Backend-de-plantilla/tree/main/imagenes) explica cómo abrirla con **npm run pruebas** y una API de pruebas. El build de producción excluye la galería.
 
 ## Validar
 

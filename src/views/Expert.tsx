@@ -1,7 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import {
   Search,
-  ImagePlus,
   Globe,
   ExternalLink,
   Sparkles,
@@ -11,13 +10,24 @@ import {
   ScanText,
   RefreshCw,
 } from "lucide-react";
-import Gallery from "./Gallery";
+import ImageDrop from "../components/ImageDrop";
+import {
+  maxFiles,
+  checkFile,
+  combineReadings,
+  type Outcome,
+  type Reading,
+} from "../domain/uploads";
 import Validation from "./Validation";
 import Markets from "./Markets";
 import "./markets.css";
 import { question } from "../domain/questions";
 import { api } from "../services/api";
 import { Empty, Modal } from "../components/ui";
+const Gallery =
+  import.meta.env.DEV && import.meta.env.MODE === "pruebas"
+    ? lazy(() => import("./Gallery"))
+    : null;
 type Expert = {
   name: string;
   chapter: string;
@@ -76,7 +86,8 @@ export default function ExpertView() {
     [busy, wait] = useState(""),
     [error, fail] = useState(""),
     [mode, switchMode] = useState("Análisis"),
-    [ocr, score] = useState(""),
+    [files, setFiles] = useState<Outcome[]>([]),
+    [progress, report] = useState(""),
     [web, show] = useState(false),
     [query, edit] = useState(""),
     [links, publish] = useState<Web[]>(),
@@ -93,7 +104,6 @@ export default function ExpertView() {
     select(undefined);
     switchMode("Rutas y reglas");
   }
-  const upload = useRef<HTMLInputElement>(null);
   useEffect(() => {
     api<Meta>("catalog")
       .then(store)
@@ -128,56 +138,61 @@ export default function ExpertView() {
       set(data);
     });
   }
-  function read(files: File[], fresh = false) {
-    run("Leyendo etiquetas…", async () => {
-      let combined = fresh ? "" : text;
-      const notes = [];
-      const labels: string[] = [];
-      const ids: string[] = [];
-      const variations: string[] = [];
-      let check = false;
-      for (const file of files.slice(0, 4)) {
-        if (file.size > 6291456) throw Error("Cada archivo admite hasta 6 MB.");
-        const r = await api<{
-          text: string;
-          score: number;
-          review: boolean;
-          objects: string[];
-          barcodes: string[];
-          alternatives: string[];
-          reasons: string[];
-          fields?: Record<string, string>;
-        }>("image", file);
-        if (r.fields)
-          for (const [key, value] of Object.entries(r.fields)) {
-            const names: Record<string, string> = {
-              name: "Pieza",
-              material: "Material",
-              dimension: "Cota",
-              scale: "Escala",
-            };
-            notes.push((names[key] ?? key) + " · " + value);
+  function read(batch: File[], fresh = false) {
+    if (busy || !batch.length) return;
+    if (batch.length > maxFiles) {
+      fail(
+        "Seleccionaste " +
+          batch.length +
+          " archivos. Carga hasta " +
+          maxFiles +
+          " a la vez.",
+      );
+      return;
+    }
+    run("Leyendo archivos…", async () => {
+      const outcomes: Outcome[] = [];
+      setFiles([]);
+      try {
+        // El motor de OCR procesa una imagen a la vez. Cada error queda en su archivo.
+        for (const file of batch) {
+          report(
+            "Leyendo " + (outcomes.length + 1) + " de " + batch.length + "…",
+          );
+          const name = file.name;
+          const problem = checkFile(file);
+          if (problem) {
+            outcomes.push({ name, error: problem });
+            continue;
           }
-        labels.push(...r.objects);
-        ids.push(...r.barcodes);
-        check = check || r.review;
-        variations.push(...r.alternatives);
-        combined += " " + r.text;
-        notes.push(
-          file.name +
-            " · " +
-            (r.review
-              ? r.reasons.join(" · ") + ". Corrige el texto o añade otra foto."
-              : "OCR " + r.score + "% · Revisa el texto."),
-        );
+          try {
+            const result = await api<Reading>("image", file);
+            outcomes.push({ name, result });
+          } catch (err) {
+            const error =
+              err instanceof TypeError
+                ? "No se pudo conectar con el lector. Vuelve a intentarlo."
+                : (err as Error).message;
+            outcomes.push({ name, error });
+          }
+        }
+        setFiles(outcomes);
+        const batchResult = combineReadings(fresh ? "" : text, outcomes);
+        if (!batchResult.hasResults) return;
+        suggest(batchResult.objects);
+        barcodes(batchResult.codes);
+        options(batchResult.alternatives);
+        confirmRead(batchResult.review || (!fresh && pending));
+        change(batchResult.text);
+        edit(batchResult.text.slice(0, 160));
+        publish(undefined);
+        if (batchResult.truncated)
+          fail(
+            "La descripción admite 1,500 caracteres. Revisa el texto original de cada archivo y conserva los datos esenciales.",
+          );
+      } finally {
+        report("");
       }
-      suggest([...new Set(labels)]);
-      barcodes([...new Set(ids)]);
-      options(variations.slice(0, 4));
-      confirmRead(check || (!fresh && pending));
-      change(combined.trim());
-      score(notes.join(" · "));
-      edit(combined.trim().slice(0, 160));
     });
   }
   function reset() {
@@ -187,7 +202,7 @@ export default function ExpertView() {
     seed("");
     suggest([]);
     change("");
-    score("");
+    setFiles([]);
     edit("");
     publish(undefined);
     fail("");
@@ -223,7 +238,7 @@ export default function ExpertView() {
           "Análisis",
           "Rutas y reglas",
           "Capítulos",
-          "Imágenes",
+          ...(Gallery ? ["Pruebas"] : []),
           "Fuentes y cambios",
           "Validación",
         ].map((t) => (
@@ -242,16 +257,18 @@ export default function ExpertView() {
           {error}
         </div>
       )}
-      {mode === "Imágenes" ? (
-        <Gallery
-          chapters={meta?.experts ?? []}
-          load={(input) => {
-            reset();
-            switchMode("Análisis");
-            if (typeof input === "string") change(input);
-            else read([input], true);
-          }}
-        />
+      {mode === "Pruebas" && Gallery ? (
+        <Suspense fallback={<p>Cargando casos…</p>}>
+          <Gallery
+            chapters={meta?.experts ?? []}
+            load={(input) => {
+              reset();
+              switchMode("Análisis");
+              if (typeof input === "string") change(input);
+              else read([input], true);
+            }}
+          />
+        </Suspense>
       ) : mode === "Validación" ? (
         <Validation />
       ) : mode === "Rutas y reglas" ? (
@@ -272,26 +289,13 @@ export default function ExpertView() {
               value={text}
               onChange={(e) => change(e.target.value)}
             />
+            <ImageDrop
+              disabled={!!busy}
+              progress={progress}
+              files={files}
+              onFiles={read}
+            />
             <div className="actions">
-              <button
-                className="btn"
-                disabled={!!busy}
-                onClick={() => upload.current?.click()}
-              >
-                <ImagePlus size={16} />
-                Analizar imagen o PDF
-              </button>
-              <input
-                ref={upload}
-                type="file"
-                multiple
-                hidden
-                accept="image/png,image/jpeg,image/webp,application/pdf"
-                onChange={(e) => {
-                  read(Array.from(e.target.files ?? []));
-                  e.target.value = "";
-                }}
-              />
               <button
                 className="btn"
                 onClick={() => {
@@ -304,10 +308,6 @@ export default function ExpertView() {
                 Buscar en internet
               </button>
             </div>
-            <p className="small">
-              {ocr ||
-                "OCR local · Hasta 4 archivos de 6 MB cada uno. En PDF se lee solo la primera página."}
-            </p>
             {(pending || codes.length > 0 || alternatives.length > 0) && (
               <div className="evidence">
                 {codes.map((code) => (
@@ -458,7 +458,7 @@ export default function ExpertView() {
                 Revisar con Qwen
               </button>
             </div>
-            {busy && <p role="status">{busy}</p>}
+            {busy && <p role="status">{progress || busy}</p>}
             {results?.guide && results.guide.choices.length > 0 && (
               <div className="guide">
                 <h2>Confirma los datos de la mercancía</h2>
