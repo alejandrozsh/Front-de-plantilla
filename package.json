@@ -1,0 +1,27 @@
+{
+  "name": "front-de-plantilla",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "lucide-react": "^0.545.0",
+    "@fontsource-variable/manrope": "^5.2.6",
+    "@fontsource-variable/inter": "^5.2.6"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1",
+    "typescript": "^5.8.3",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "vitest": "^3.2.6",
+    "prettier": "^3.6.2"
+  }
+}
