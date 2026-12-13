@@ -1,0 +1,198 @@
+.markets {
+  display: grid;
+  gap: 18px;
+}
+.marketButtons,
+.checks,
+.routeFields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.marketButtons button {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: 12px;
+  justify-content: start;
+  gap: 13px;
+  text-align: left;
+  padding: 16px;
+}
+.marketButtons button[aria-pressed="true"] {
+  background: #282340;
+  border-color: #8a72e9;
+}
+.marketButtons button > svg {
+  margin-left: auto;
+  color: #beaaff;
+}
+.marketButtons i {
+  font-size: 12px;
+  font-weight: 700;
+  font-style: normal;
+  color: #d2c8ff;
+  background: #9580ff22;
+  border-radius: 10px;
+  padding: 10px;
+}
+.marketButtons small {
+  display: block;
+  margin-top: 4px;
+}
+.markets h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.markets h2 svg {
+  color: var(--purple);
+}
+.markets fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.routeFields {
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 16px;
+}
+.routeFields label,
+.tick {
+  font-size: 12px;
+  color: #c7ccdb;
+  font-weight: 500;
+  min-width: 0;
+}
+.routeFields input,
+.routeFields select {
+  margin-top: 8px;
+  width: 100%;
+  display: block;
+  background: #10131b;
+  border: 1px solid #333748;
+  padding: 10px;
+  border-radius: 8px;
+  min-height: 39px;
+  font-size: 13px;
+}
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  line-height: 1.5;
+}
+.tick input {
+  accent-color: #8569fb;
+  flex-shrink: 0;
+}
+.markets .primary {
+  margin: 6px 0;
+}
+.marketIntro {
+  text-align: center;
+  margin: 26px 0;
+  border: 1px dashed #37384b;
+  border-radius: 12px;
+  padding: 35px 24px;
+}
+.marketIntro svg {
+  color: #a592ff;
+}
+.marketLine,
+.checks article {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.marketLine b {
+  color: #bcadff;
+  letter-spacing: 0.6px;
+}
+.marketLine p {
+  margin: 5px 0;
+}
+.checks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.checks article {
+  background: #11141d;
+  padding: 17px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+}
+.checks p {
+  margin-bottom: 6px;
+}
+.checks a {
+  font-size: 12px;
+}
+.tabs {
+  overflow: auto;
+  flex-shrink: 0;
+}
+.tabs button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.evidence {
+  background: #11151e;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 10px 0;
+}
+.evidence .option {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.evidence p {
+  margin: 2px 0 8px;
+}
+.verdict {
+  background: #16332f;
+  border: 1px solid #275349;
+  padding: 13px 18px;
+  line-height: 1.6;
+  color: #7fe2c6;
+  font-size: 13px;
+}
+.marketButtons .compact {
+  font-size: 21px;
+}
+@media (max-width: 760px) {
+  .marketButtons {
+    gap: 7px;
+  }
+  .marketButtons button {
+    padding: 10px;
+    flex-direction: column;
+    align-items: start;
+    font-size: 12px;
+    gap: 7px;
+  }
+  .marketButtons i,
+  .marketButtons button > svg {
+    display: none;
+  }
+  .marketButtons small {
+    font-size: 10px;
+  }
+  .checks {
+    grid-template-columns: 1fr;
+  }
+  .routeFields {
+    gap: 10px;
+  }
+  .routeFields input,
+  .routeFields select {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .routeFields label {
+    font-size: 11px;
+  }
+  .markets h2 {
+    font-size: 15px;
+  }
+}

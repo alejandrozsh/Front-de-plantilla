@@ -22,7 +22,8 @@ Abre [AURA](http://127.0.0.1:5173). El proxy local redirige /api al backend. Par
 5. **Fricciones** suma horas excedidas en la etapa actual por responsable, archivo y causa. Las cifras describen asignaciones y no establecen culpabilidad. El **Histórico** cuenta expedientes terminados con atraso por cliente, mercancía y responsable de la etapa con mayor exceso. El semáforo incluye todos los cierres del periodo.
 6. **Chat AURA** ofrece consultas predefinidas. El historial de hasta 20 conversaciones se mantiene en sessionStorage y envía los últimos cinco turnos. Elimina la charla desde la barra lateral si ya no la necesitas.
 7. **Experto arancelario** busca fracciones y NICO, filtra por apartado, admite fotos y texto, y consulta fuentes públicas a petición. Verifica el contenido del campo de búsqueda antes de enviarlo. La sugerencia de Qwen es opcional.
-8. **Configuración** controla la actualización de esta pestaña y guarda la preferencia en el navegador.
+8. En **Rutas y reglas** selecciona México, Estados Unidos o España y un código SA de seis dígitos. También puedes usar **Comparar por destino** en una fracción. La pantalla muestra opciones nacionales y fuentes para verificar. En **Validación** verás resultados, cobertura y límites de las pruebas de texto e imágenes.
+9. **Configuración** controla la actualización de esta pestaña y guarda la preferencia en el navegador.
 
 ## Organización y ampliación
 

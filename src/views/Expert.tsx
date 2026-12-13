@@ -11,6 +11,9 @@ import {
   ScanText,
   RefreshCw,
 } from "lucide-react";
+import Validation from "./Validation";
+import Markets from "./Markets";
+import "./markets.css";
 import { question } from "../domain/questions";
 import { api } from "../services/api";
 import { Empty, Modal } from "../components/ui";
@@ -51,6 +54,8 @@ type Results = {
   rows: Row[];
   options: { label: string; prefix: string }[];
   suggestion?: string | null;
+  reason?: string;
+  review?: boolean;
 };
 type Web = { url: string; title: string; excerpt: string };
 const external = { target: "_blank", rel: "noopener noreferrer" };
@@ -71,6 +76,15 @@ export default function ExpertView() {
   const [suggestions, suggest] = useState<string[]>([]),
     [food, foodMode] = useState(false);
   const followup = question(text, prefix);
+  const [hs, seed] = useState(""),
+    [pending, confirmRead] = useState(false),
+    [codes, barcodes] = useState<string[]>([]),
+    [alternatives, options] = useState<string[]>([]);
+  function route(code: string) {
+    seed(code.replaceAll(".", "").slice(0, 6));
+    select(undefined);
+    switchMode("Rutas y reglas");
+  }
   const upload = useRef<HTMLInputElement>(null);
   useEffect(() => {
     api<Meta>("catalog")
@@ -100,6 +114,7 @@ export default function ExpertView() {
         query: q.trim(),
         prefix: p,
         model,
+        unreadable: pending,
       });
       filter(p);
       set(data);
@@ -110,6 +125,9 @@ export default function ExpertView() {
       let combined = text;
       const notes = [];
       const labels: string[] = [];
+      const ids: string[] = [];
+      const variations: string[] = [];
+      let check = false;
       for (const file of files.slice(0, 4)) {
         if (file.size > 6291456) throw Error("Cada imagen admite hasta 6 MB.");
         const r = await api<{
@@ -117,24 +135,37 @@ export default function ExpertView() {
           score: number;
           review: boolean;
           objects: string[];
+          barcodes: string[];
+          alternatives: string[];
+          reasons: string[];
         }>("image", file);
         labels.push(...r.objects);
+        ids.push(...r.barcodes);
+        check = check || r.review;
+        variations.push(...r.alternatives);
         combined += " " + r.text;
         notes.push(
           file.name +
             " · " +
             (r.review
-              ? "Lectura dudosa. Corrige el texto o añade otra foto."
+              ? r.reasons.join(" · ") + ". Corrige el texto o añade otra foto."
               : "OCR " + r.score + "% · Revisa el texto."),
         );
       }
       suggest([...new Set(labels)]);
+      barcodes([...new Set(ids)]);
+      options(variations.slice(0, 4));
+      confirmRead(check || pending);
       change(combined.trim());
       score(notes.join(" · "));
       edit(combined.trim().slice(0, 160));
     });
   }
   function reset() {
+    confirmRead(false);
+    options([]);
+    barcodes([]);
+    seed("");
     suggest([]);
     change("");
     score("");
@@ -149,7 +180,12 @@ export default function ExpertView() {
       <div className="title">
         <div>
           <h1>Experto arancelario</h1>
-          <p>México · TIGIE y NICO · Corte de referencia {meta?.version}</p>
+          <p>
+            {mode === "Rutas y reglas"
+              ? "México · Estados Unidos · España"
+              : "México · TIGIE y NICO · Corte de referencia " +
+                (meta?.version ?? "")}
+          </p>
         </div>
         <button
           className="btn"
@@ -164,7 +200,13 @@ export default function ExpertView() {
         </button>
       </div>
       <div className="tabs">
-        {["Análisis", "Capítulos", "Fuentes y cambios"].map((t) => (
+        {[
+          "Análisis",
+          "Rutas y reglas",
+          "Capítulos",
+          "Fuentes y cambios",
+          "Validación",
+        ].map((t) => (
           <button
             key={t}
             className={mode === t ? "selected" : ""}
@@ -179,7 +221,11 @@ export default function ExpertView() {
           {error}
         </div>
       )}
-      {mode === "Análisis" ? (
+      {mode === "Validación" ? (
+        <Validation />
+      ) : mode === "Rutas y reglas" ? (
+        <Markets seed={hs} />
+      ) : mode === "Análisis" ? (
         <div className="expertgrid">
           <section className="panel pad">
             <h2>Identifica el producto</h2>
@@ -231,6 +277,55 @@ export default function ExpertView() {
               {ocr ||
                 "OCR local · Hasta 4 imágenes de 6 MB por tanda. Texto y categorías visuales compatibles."}
             </p>
+            {(pending || codes.length > 0 || alternatives.length > 0) && (
+              <div className="evidence">
+                {codes.map((code) => (
+                  <button
+                    className="option"
+                    key={code}
+                    onClick={() => {
+                      foodMode(true);
+                      show(true);
+                      edit(code);
+                      publish(undefined);
+                    }}
+                  >
+                    Preparar búsqueda EAN/UPC · {code}
+                    <ArrowRight size={14} />
+                  </button>
+                ))}
+                {alternatives.length > 0 && (
+                  <details>
+                    <summary>Comparar otras lecturas</summary>
+                    <p>
+                      Comprueba el texto original y corrige arriba los datos que
+                      falten.
+                    </p>
+                    {alternatives.map((alt, i) => (
+                      <p key={i}>{alt}</p>
+                    ))}
+                  </details>
+                )}
+                {pending && (
+                  <>
+                    <p>
+                      La lectura requiere confirmación. Puedes editar la
+                      descripción antes de continuar.
+                    </p>
+                    <button
+                      disabled={!!busy || !text.trim()}
+                      className="btn"
+                      onClick={() => {
+                        confirmRead(false);
+                        set(undefined);
+                      }}
+                    >
+                      Confirmar texto revisado
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
             {suggestions.map((label) => (
               <button
                 key={label}
@@ -325,7 +420,7 @@ export default function ExpertView() {
               </button>
               <button
                 className="btn"
-                disabled={!!busy || !text.trim()}
+                disabled={!!busy || !text.trim() || pending}
                 onClick={() => search(prefix, true)}
               >
                 <Sparkles size={16} />
@@ -434,12 +529,25 @@ export default function ExpertView() {
             ) : (
               <>
                 {results.suggestion !== undefined && (
-                  <div className="notice">
-                    {followup
-                      ? "Confirma las características antes de elegir una fracción."
-                      : results.suggestion
-                        ? "Sugerencia de Qwen · " + results.suggestion
-                        : "Qwen necesita más información."}
+                  <div
+                    className={
+                      results.review || followup ? "notice" : "verdict"
+                    }
+                    role="status"
+                  >
+                    {followup ? (
+                      "Confirma las características antes de elegir una fracción."
+                    ) : (
+                      <span>
+                        {results.suggestion && (
+                          <>
+                            <b>Propuesta · {results.suggestion}</b>
+                            <br />
+                          </>
+                        )}
+                        {results.reason}
+                      </span>
+                    )}
                   </div>
                 )}
                 {!results.rows.length ? (
@@ -558,6 +666,9 @@ export default function ExpertView() {
               </div>
             ))}
           </dl>
+          <button className="btn primary" onClick={() => route(row.code)}>
+            Comparar por destino <ArrowRight size={15} />
+          </button>
           <h3>Identificación comercial</h3>
           {Object.entries(row.nico).map(([k, v]) => (
             <p key={k}>
