@@ -96,12 +96,14 @@ export default function Validation() {
           <h3>Repetición después de corregir errores</h3>
           <p>
             Se acertaron {data.regression.correct} de {data.regression.answered}{" "}
-            propuestas al repetir la misma muestra. Esta repetición comprueba
-            las correcciones y no es una validación independiente.
+            propuestas al repetir la misma muestra. Cobertura de{" "}
+            {data.regression.coverage}% sobre {data.regression.cases} consultas.
+            Es una prueba de regresión sobre casos conocidos.
           </p>
         </section>
         <section className="panel pad">
-          <h2>Pruebas visuales</h2>
+          <h2>Pruebas visuales iniciales</h2>
+          <p>Consulta la serie por capítulo en Imágenes.</p>
           <p>Lectura exacta de la etiqueta y propuestas del índice sin Qwen.</p>
           {data.quality.map((r) => (
             <div key={r.label} className="marketLine">

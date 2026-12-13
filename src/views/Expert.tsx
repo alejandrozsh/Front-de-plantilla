@@ -11,6 +11,7 @@ import {
   ScanText,
   RefreshCw,
 } from "lucide-react";
+import Gallery from "./Gallery";
 import Validation from "./Validation";
 import Markets from "./Markets";
 import "./markets.css";
@@ -127,16 +128,16 @@ export default function ExpertView() {
       set(data);
     });
   }
-  function read(files: File[]) {
+  function read(files: File[], fresh = false) {
     run("Leyendo etiquetas…", async () => {
-      let combined = text;
+      let combined = fresh ? "" : text;
       const notes = [];
       const labels: string[] = [];
       const ids: string[] = [];
       const variations: string[] = [];
       let check = false;
       for (const file of files.slice(0, 4)) {
-        if (file.size > 6291456) throw Error("Cada imagen admite hasta 6 MB.");
+        if (file.size > 6291456) throw Error("Cada archivo admite hasta 6 MB.");
         const r = await api<{
           text: string;
           score: number;
@@ -145,7 +146,18 @@ export default function ExpertView() {
           barcodes: string[];
           alternatives: string[];
           reasons: string[];
+          fields?: Record<string, string>;
         }>("image", file);
+        if (r.fields)
+          for (const [key, value] of Object.entries(r.fields)) {
+            const names: Record<string, string> = {
+              name: "Pieza",
+              material: "Material",
+              dimension: "Cota",
+              scale: "Escala",
+            };
+            notes.push((names[key] ?? key) + " · " + value);
+          }
         labels.push(...r.objects);
         ids.push(...r.barcodes);
         check = check || r.review;
@@ -162,7 +174,7 @@ export default function ExpertView() {
       suggest([...new Set(labels)]);
       barcodes([...new Set(ids)]);
       options(variations.slice(0, 4));
-      confirmRead(check || pending);
+      confirmRead(check || (!fresh && pending));
       change(combined.trim());
       score(notes.join(" · "));
       edit(combined.trim().slice(0, 160));
@@ -211,11 +223,13 @@ export default function ExpertView() {
           "Análisis",
           "Rutas y reglas",
           "Capítulos",
+          "Imágenes",
           "Fuentes y cambios",
           "Validación",
         ].map((t) => (
           <button
             key={t}
+            disabled={!!busy}
             className={mode === t ? "selected" : ""}
             onClick={() => switchMode(t)}
           >
@@ -228,7 +242,17 @@ export default function ExpertView() {
           {error}
         </div>
       )}
-      {mode === "Validación" ? (
+      {mode === "Imágenes" ? (
+        <Gallery
+          chapters={meta?.experts ?? []}
+          load={(input) => {
+            reset();
+            switchMode("Análisis");
+            if (typeof input === "string") change(input);
+            else read([input], true);
+          }}
+        />
+      ) : mode === "Validación" ? (
         <Validation />
       ) : mode === "Rutas y reglas" ? (
         <Markets seed={hs} />
@@ -255,14 +279,14 @@ export default function ExpertView() {
                 onClick={() => upload.current?.click()}
               >
                 <ImagePlus size={16} />
-                Analizar imagen
+                Analizar imagen o PDF
               </button>
               <input
                 ref={upload}
                 type="file"
                 multiple
                 hidden
-                accept="image/png,image/jpeg,image/webp"
+                accept="image/png,image/jpeg,image/webp,application/pdf"
                 onChange={(e) => {
                   read(Array.from(e.target.files ?? []));
                   e.target.value = "";
@@ -282,7 +306,7 @@ export default function ExpertView() {
             </div>
             <p className="small">
               {ocr ||
-                "OCR local · Hasta 4 imágenes de 6 MB por tanda. Texto y categorías visuales compatibles."}
+                "OCR local · Hasta 4 archivos de 6 MB cada uno. En PDF se lee solo la primera página."}
             </p>
             {(pending || codes.length > 0 || alternatives.length > 0) && (
               <div className="evidence">

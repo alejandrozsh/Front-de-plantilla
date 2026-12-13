@@ -38,6 +38,10 @@ Abre [AURA](http://127.0.0.1:5173). El proxy local redirige /api al backend. Par
 
 Para agregar un área, proporciona un adaptador de lectura delimitado por departamento en el backend, valida el acceso allí y conecta el selector de áreas. Reutiliza los componentes de gráficas y separa las reglas de cada operación. Ver [conexión GCP](docs/GCP.md).
 
+## Imágenes por capítulo
+
+Abre **Experto arancelario → Imágenes** para filtrar los ejemplos, ver errores y volver a probar una imagen o pregunta. Las imágenes se envían al mismo lector que los archivos del usuario. La API entrega resultados de desarrollo guardados. El [banco del backend](https://github.com/alejandrozsh/Backend-de-plantilla/tree/main/imagenes) incluye instrucciones para restaurar las fotos públicas y repetir las mediciones.
+
 ## Validar
 
 ```powershell

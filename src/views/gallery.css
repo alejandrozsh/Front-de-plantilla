@@ -1,0 +1,191 @@
+.tabs {
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+.tabs button {
+  flex-shrink: 0;
+}
+.sampleLab,
+.sampleInspect {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.sampleLab header,
+.sampleMetrics,
+.sampleControls,
+.sampleLab footer,
+.sampleLegend,
+.sampleLegend small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sampleLab header,
+.sampleLegend {
+  justify-content: space-between;
+}
+.sampleLab p,
+.sampleMetrics,
+.sampleControls span,
+.sampleLab footer {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.sampleMetrics {
+  gap: 22px;
+  font-size: 12px;
+}
+.sampleMetrics b {
+  display: block;
+  color: var(--text);
+  font-size: 20px;
+  letter-spacing: -0.6px;
+}
+.kindStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(116px, 1fr));
+  gap: 8px;
+}
+.kindStrip button,
+.sampleControls select {
+  background: var(--panel);
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+.kindStrip button {
+  display: grid;
+  gap: 6px;
+  justify-content: start;
+  text-align: left;
+  color: var(--muted);
+  font-size: 12px;
+}
+.kindStrip strong {
+  color: var(--text);
+  font-size: 17px;
+}
+.kindStrip button[aria-pressed="true"],
+.kindStrip button:hover,
+.sampleCard:hover {
+  border-color: var(--purple);
+  background: var(--tint);
+  color: var(--purple);
+}
+.sampleControls select:first-child {
+  max-width: min(100%, 360px);
+}
+.sampleControls span {
+  margin-left: auto;
+}
+.sampleGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.sampleCard.panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+}
+.samplePreview {
+  height: 144px;
+  position: relative;
+  background: #ecedf2;
+  display: grid;
+  place-items: center;
+  color: #25304a;
+  overflow: hidden;
+}
+.samplePreview img {
+  width: 100%;
+  height: 144px;
+  object-fit: contain;
+}
+.samplePreview span {
+  padding: 18px;
+  line-height: 1.6;
+}
+.samplePreview svg {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: white;
+  box-sizing: content-box;
+  padding: 5px;
+  border-radius: 7px;
+}
+.sampleLegend {
+  padding: 13px;
+  font-size: 12px;
+}
+.sampleLegend small {
+  font-size: 11px;
+  gap: 5px;
+  color: var(--green);
+}
+.sampleLegend .sampleMiss {
+  color: var(--orange);
+}
+.sampleLab footer {
+  padding-right: 60px;
+}
+.sampleLab footer span {
+  margin-right: auto;
+}
+.sampleInspect img {
+  width: 100%;
+  max-height: 53vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.sampleInspect summary {
+  cursor: pointer;
+  color: var(--purple);
+}
+.sampleInspect span {
+  line-height: 1.65;
+}
+@media (max-width: 1120px) {
+  .sampleGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sampleMetrics {
+    gap: 12px;
+  }
+}
+@media (max-width: 620px) {
+  .sampleGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sampleControls select,
+  .sampleControls select:first-child {
+    width: 100%;
+    max-width: 100%;
+  }
+  .sampleMetrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: start;
+  }
+  .sampleMetrics b {
+    font-size: 17px;
+  }
+  .sampleLab footer {
+    padding-right: 60px;
+  }
+  .sampleLab footer span {
+    width: 100%;
+  }
+  .sampleLab footer {
+    justify-content: center;
+  }
+}

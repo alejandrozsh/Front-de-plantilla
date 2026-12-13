@@ -60,7 +60,7 @@ export default function Chat({
         await api<{ text: string }>("chat", {
           message: msg,
           ref: current.ref,
-          history: current.turns.slice(-5),
+          history: current.turns.filter((t) => t.role === "user").slice(-5),
         })
       ).text;
     } catch {
