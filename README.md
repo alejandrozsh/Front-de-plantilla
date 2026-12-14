@@ -15,7 +15,7 @@ Si pnpm no está instalado, `corepack pnpm install --frozen-lockfile` usa la ver
 
 Abre [AURA](http://127.0.0.1:5173). El proxy local redirige /api al backend. Para cambiar su dirección copia .env.example como .env y define AURA_BACKEND. En despliegue, sirve dist y configura un proxy de mismo origen para /api. No incluyas claves en variables VITE_* ni en public.
 
-Para usar este front con otro backend (por ejemplo, el de la empresa) sigue [la guía de integración](docs/INTEGRACION-BACKEND.md): contratos de cada endpoint, imágenes y PDF, errores, autenticación, despliegue y colores.
+Para usar este front con otro backend sigue [la guía de integración](docs/INTEGRACION-BACKEND.md): contratos de cada endpoint, imágenes y PDF, errores, autenticación, despliegue y colores.
 
 ## Recorrido
 
