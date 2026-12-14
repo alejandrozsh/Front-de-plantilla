@@ -6,11 +6,13 @@ export function Modal({
   children,
   close,
   side = false,
+  wide = false,
 }: {
   title: string;
   children: ReactNode;
   close: () => void;
   side?: boolean;
+  wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -21,7 +23,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      className={side ? "side" : ""}
+      className={(side ? "side" : "") + (wide ? " wide" : "")}
       onCancel={close}
       onClick={(e) => {
         if (e.target === ref.current) close();

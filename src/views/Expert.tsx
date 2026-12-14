@@ -20,6 +20,9 @@ import {
 } from "../domain/uploads";
 import Validation from "./Validation";
 import Markets from "./Markets";
+import Library from "./Library";
+import Book from "../components/Book";
+import LegalNotes from "../components/LegalNotes";
 import "./markets.css";
 import { question } from "../domain/questions";
 import { api } from "../services/api";
@@ -59,6 +62,7 @@ type Row = {
   verify: string[];
   annex: number | null;
   mentions: Record<string, number>;
+  pending?: { igi: string; date: string; effective: string; url: string } | null;
 };
 type Results = {
   expert: Expert | null;
@@ -71,6 +75,7 @@ type Results = {
     explanation: string;
     choices: { label: string; query: string }[];
     sources: { label: string; url: string }[];
+    engine?: string;
   };
   reason?: string;
   review?: boolean;
@@ -91,10 +96,12 @@ export default function ExpertView() {
     [web, show] = useState(false),
     [query, edit] = useState(""),
     [links, publish] = useState<Web[]>(),
-    [chapter, find] = useState("");
+    [chapter, find] = useState(""),
+    [reading, readChapter] = useState<string>();
   const [suggestions, suggest] = useState<string[]>([]),
     [food, foodMode] = useState(false);
-  const followup = question(text, prefix);
+  // Si el motor de reglas ya guía la consulta, no se mezcla con las preguntas locales.
+  const followup = results?.guide ? undefined : question(text, prefix);
   const [hs, seed] = useState(""),
     [pending, confirmRead] = useState(false),
     [codes, barcodes] = useState<string[]>([]),
@@ -215,8 +222,8 @@ export default function ExpertView() {
         <div>
           <h1>Experto arancelario</h1>
           <p>
-            {mode === "Rutas y reglas"
-              ? "México · Estados Unidos · España"
+            {mode === "Rutas y reglas" || mode === "Fuentes y cambios"
+              ? "México · España · Estados Unidos"
               : "México · TIGIE y NICO · Corte de referencia " +
                 (meta?.version ?? "")}
           </p>
@@ -608,6 +615,13 @@ export default function ExpertView() {
                 {results.guide && (
                   <div className="pad">
                     <h2>Fundamento de la revisión</h2>
+                    {results.guide.engine && (
+                      <small>
+                        {results.guide.engine === "prolog"
+                          ? "Verificado con reglas lógicas (Prolog)"
+                          : "Motor de reglas no disponible"}
+                      </small>
+                    )}
                     <p>{results.guide.explanation}</p>
                     <section className="sources">
                       {results.guide.sources.map((s) => (
@@ -697,29 +711,7 @@ export default function ExpertView() {
           </div>
         </section>
       ) : (
-        <section className="panel pad sources">
-          <h2>Publicaciones oficiales</h2>
-          <a {...external} href={meta?.source}>
-            SNICE · Descargar fracciones y NICO
-          </a>
-          <a {...external} href={meta?.annex}>
-            SAT · Anexo 27 de las RGCE 2026
-          </a>
-          <a {...external} href={meta?.base}>
-            LIGIE · Texto original de 2022
-          </a>
-          {meta?.changes
-            .slice()
-            .reverse()
-            .map((x) => (
-              <p key={x.date}>
-                <a href={x.url} {...external}>
-                  {x.date} ↗
-                </a>{" "}
-                {x.summary}
-              </p>
-            ))}
-        </section>
+        <Library />
       )}
       <p className="small">
         Apoyo para revisión profesional. Verifica las notas legales, la fecha de
@@ -749,9 +741,24 @@ export default function ExpertView() {
               </div>
             ))}
           </dl>
-          <button className="btn primary" onClick={() => route(row.code)}>
-            Comparar por destino <ArrowRight size={15} />
-          </button>
+          {row.pending && (
+            <p role="note" className="notice">
+              El DOF del {row.pending.date} fija IGI {row.pending.igi} desde el {row.pending.effective || row.pending.date}; el
+              Excel del SNICE aún no lo refleja.{" "}
+              <a href={row.pending.url} target="_blank" rel="noopener noreferrer">
+                Ver decreto
+              </a>
+            </p>
+          )}
+          <div className="actions">
+            <button className="btn primary" onClick={() => route(row.code)}>
+              Comparar por destino <ArrowRight size={15} />
+            </button>
+            <button className="btn" onClick={() => readChapter(row.code)}>
+              <BookOpen size={15} />
+              Ver capítulo {row.code.slice(0, 2)} completo
+            </button>
+          </div>
           <h3>Identificación comercial</h3>
           {Object.entries(row.nico).map(([k, v]) => (
             <p key={k}>
@@ -787,12 +794,24 @@ export default function ExpertView() {
                 : "Sin coincidencia automática"}
             </a>
           </section>
+          <LegalNotes
+            query={text.trim() || row.description}
+            chapter={row.code.slice(0, 2)}
+          />
           <p>
             Revisa acotaciones por NICO y excepciones. Una coincidencia no
             acredita exención de IVA. Los valores de la hoja son referenciales,
             con porcentajes salvo cuotas o unidades específicas.
           </p>
         </Modal>
+      )}
+      {reading && (
+        <Book
+          country="MX"
+          chapter={reading.slice(0, 2)}
+          focus={reading}
+          close={() => readChapter(undefined)}
+        />
       )}
     </>
   );

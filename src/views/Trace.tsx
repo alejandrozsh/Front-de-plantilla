@@ -7,7 +7,6 @@ import {
   FileSpreadsheet,
   FileCode2,
   CalendarDays,
-  Download,
   SlidersHorizontal,
   Search,
   Check,
@@ -15,6 +14,7 @@ import {
   MessagesSquare,
   TriangleAlert,
 } from "lucide-react";
+import ExportCases from "../components/ExportCases";
 import { Status, Avatar, Select, Empty, Modal } from "../components/ui";
 import { Activity, Cards, Donut } from "../components/Charts";
 import {
@@ -27,7 +27,6 @@ import {
   risk,
   metrics,
   aggregate,
-  exportCases,
   duration,
   date,
   day,
@@ -212,14 +211,7 @@ export function Trace(props: Props) {
       </div>
       <div className="actions">
         {["Resumen", "Histórico"].includes(view) && range}
-        <button
-          className="btn"
-          onClick={() => exportCases(list, stages)}
-          disabled={!list.length}
-        >
-          <Download size={16} />
-          Exportar
-        </button>
+        <ExportCases rows={list} data={data} view={view}/>
       </div>
     </div>
   );
@@ -571,7 +563,7 @@ function Flow({ selected: r, data, go, chat }: Props) {
           </button>
           <button className="btn primary" onClick={chat}>
             <MessagesSquare size={16} />
-            Consultar a AURA
+            Consultar al asistente
           </button>
         </div>
       </div>

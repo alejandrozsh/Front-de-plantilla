@@ -8,7 +8,7 @@ import {
   CircleAlert,
   Maximize2,
 } from "lucide-react";
-import { api } from "../services/api";
+import { api, apiUrl, headers } from "../services/api";
 import { Modal } from "../components/ui";
 import "./gallery.css";
 const kinds = {
@@ -61,7 +61,7 @@ function preview(s: Sample) {
     <span>{s.label}</span>
   ) : (
     <img
-      src={"/api/gallery/" + s.id}
+      src={apiUrl("gallery/" + s.id)}
       alt={kinds[s.kind] + " · capítulo " + s.chapter}
     />
   );
@@ -113,7 +113,9 @@ export default function Gallery({
     busy(true);
     fail("");
     try {
-      const response = await fetch("/api/gallery/" + s.id, {
+      const response = await fetch(apiUrl("gallery/" + s.id), {
+        credentials: "same-origin",
+        headers: headers(),
         signal: AbortSignal.timeout(20000),
       });
       if (!response.ok)

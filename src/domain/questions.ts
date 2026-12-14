@@ -9,7 +9,7 @@ export function question(query: string, prefix: string): Question | undefined {
   if (
     /\bcafe\b/.test(q) &&
     (!prefix || prefix.startsWith("09")) &&
-    !/cascar|soluble|extracto|preparado/.test(q)
+    !/cascar|soluble|extracto|preparado|sucedaneo|achicoria|bebida|capsula/.test(q)
   ) {
     if (!/tostad|tostar|verde|crudo/.test(q))
       return {

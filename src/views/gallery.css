@@ -65,9 +65,9 @@
 .kindStrip button[aria-pressed="true"],
 .kindStrip button:hover,
 .sampleCard:hover {
-  border-color: var(--purple);
+  border-color: var(--accent);
   background: var(--tint);
-  color: var(--purple);
+  color: var(--accent);
 }
 .sampleControls select:first-child {
   max-width: min(100%, 360px);
@@ -141,7 +141,7 @@
 }
 .sampleInspect summary {
   cursor: pointer;
-  color: var(--purple);
+  color: var(--accent);
 }
 .sampleInspect span {
   line-height: 1.65;

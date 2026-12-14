@@ -52,7 +52,7 @@ export type View =
   | "Cumplimiento SLA"
   | "Fricciones"
   | "Histórico"
-  | "Chat AURA"
+  | "Asistente AURA"
   | "Experto arancelario"
   | "Configuración";
 export type Navigate = (v: View, filter?: string) => void;

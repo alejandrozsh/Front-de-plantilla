@@ -21,6 +21,7 @@ import {
   History,
   MessageCircle,
   Layers3,
+  Route,
 } from "lucide-react";
 import { useOperations } from "./application/useOperations";
 import {
@@ -37,17 +38,23 @@ import "@fontsource-variable/manrope";
 import "./styles.css";
 const Expert = lazy(() => import("./views/Expert")),
   Chat = lazy(() => import("./views/Chat"));
-const nav = [
-  ["Resumen", LayoutDashboard],
-  ["Expedientes", FolderClosed],
-  ["Flujo de etapas", Workflow],
-  ["Cumplimiento SLA", Clock3],
-  ["Fricciones", TriangleAlert],
-  ["Histórico", History],
-  ["Chat AURA", MessagesSquare],
-  ["Experto arancelario", BookOpenCheck],
-  ["Configuración", Settings],
+/** Vistas del módulo Trazabilidad: pestañas de la barra superior. [vista, ícono, etiqueta] */
+const views = [
+  ["Resumen", LayoutDashboard, "Resumen"],
+  ["Expedientes", FolderClosed, "Expedientes"],
+  ["Flujo de etapas", Workflow, "Flujo"],
+  ["Cumplimiento SLA", Clock3, "Cumplimiento SLA"],
+  ["Fricciones", TriangleAlert, "Fricciones"],
+  ["Histórico", History, "Histórico"],
 ] as const;
+/** Menú lateral: módulos grandes (departamentos). [nombre, ícono, vista que abre] */
+const modules = [
+  ["Trazabilidad", Route, "Resumen"],
+  ["Asistente AURA", MessagesSquare, "Asistente AURA"],
+  ["Experto arancelario", BookOpenCheck, "Experto arancelario"],
+  ["Configuración", Settings, "Configuración"],
+] as const;
+const traceViews: readonly View[] = views.map(([v]) => v);
 const intervals = ["Cada minuto", "Cada 5 minutos", "Manual"];
 function App() {
   const [view, page] = useState<View>("Resumen"),
@@ -93,27 +100,28 @@ function App() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         search("");
-        show("Buscar expediente");
+        show("Buscar referencia");
       }
       if (e.key === "Escape") show("");
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
+  const trace = traceViews.includes(view),
+    blocked = alerts.filter(risk).length,
+    module = trace ? "Trazabilidad" : view;
   function link(i: number) {
-    const [v, Icon] = nav[i];
+    const [name, Icon, opens] = modules[i];
     return (
       <button
-        className={"navitem " + (view === v ? "active" : "")}
-        key={v}
-        title={v}
-        onClick={() => go(v)}
+        className={"navitem " + (module === name ? "active" : "")}
+        key={name}
+        title={name}
+        onClick={() => go(opens)}
       >
         <Icon size={18} />
-        <span>{v}</span>
-        {i === 4 && alerts.filter(risk).length > 0 && (
-          <b>{alerts.filter(risk).length}</b>
-        )}
+        <span>{name}</span>
+        {name === "Trazabilidad" && blocked > 0 && <b>{blocked}</b>}
       </button>
     );
   }
@@ -136,13 +144,13 @@ function App() {
         </span>
         <ChevronsUpDown size={15} />
       </button>
-      <div className="group">Trazabilidad</div>
-      {nav.slice(0, 6).map((_, i) => link(i))}
+      <div className="group">Módulos</div>
+      {link(0)}
       <div className="group">Asistentes</div>
-      {link(6)}
-      {link(7)}
+      {link(1)}
+      {link(2)}
       <div className="push" />
-      {link(8)}
+      {link(3)}
       <div className="user">
         <Avatar name="Alex Rivera" />
         <span>
@@ -207,26 +215,45 @@ function App() {
             <PanelLeft size={19} />
           </button>
           <span className="divider" />
-          <span className="crumb">
-            {view === "Configuración"
-              ? "Sistema"
-              : view === "Chat AURA" || view === "Experto arancelario"
-                ? "Asistentes"
-                : "Trazabilidad"}
-            <ChevronRight size={14} />
-          </span>
-          <b>{view}</b>
+          {trace ? (
+            <b>Trazabilidad</b>
+          ) : (
+            <>
+              <span className="crumb">
+                {view === "Configuración" ? "Sistema" : "Asistentes"}
+                <ChevronRight size={14} />
+              </span>
+              <b>{view}</b>
+            </>
+          )}
           <div className="push" />
+          {trace && (
+            <div className="views" role="tablist" aria-label="Vistas de Trazabilidad">
+              {views.map(([v, Icon, label]) => (
+                <button
+                  key={v}
+                  role="tab"
+                  aria-selected={view === v}
+                  className={view === v ? "active" : ""}
+                  onClick={() => go(v)}
+                >
+                  <Icon size={15} />
+                  {label}
+                  {v === "Fricciones" && blocked > 0 && <b>{blocked}</b>}
+                </button>
+              ))}
+            </div>
+          )}
           <button
             className="search"
-            aria-label="Buscar expediente"
+            aria-label="Buscar referencia"
             onClick={() => {
               search("");
-              show("Buscar expediente");
+              show("Buscar referencia");
             }}
           >
             <Search size={16} />
-            <span>Buscar expediente…</span>
+            <span>Buscar referencia…</span>
             <kbd>Ctrl K</kbd>
           </button>
           <button
@@ -270,7 +297,7 @@ function App() {
               settings
             ) : view === "Experto arancelario" ? (
               <Expert />
-            ) : view === "Chat AURA" ? (
+            ) : view === "Asistente AURA" ? (
               <Chat />
             ) : data ? (
               selected || view !== "Flujo de etapas" ? (
@@ -282,7 +309,7 @@ function App() {
                   initial={filter}
                   view={view}
                   select={select}
-                  chat={() => show("Asistente")}
+                  chat={() => show("Asistente AURA")}
                 />
               ) : (
                 <Empty>No hay referencias.</Empty>
@@ -293,11 +320,11 @@ function App() {
           </Suspense>
         </div>
       </main>
-      {view !== "Chat AURA" && (
+      {view !== "Asistente AURA" && (
         <button
-          title="Consultar a AURA"
+          title="Asistente AURA"
           className="floating"
-          onClick={() => show("Asistente")}
+          onClick={() => show("Asistente AURA")}
         >
           <MessageCircle size={23} />
         </button>
@@ -306,7 +333,7 @@ function App() {
         <Modal
           title={panel}
           close={() => show("")}
-          side={panel === "Asistente" || panel === "Alertas activas"}
+          side={panel === "Asistente AURA" || panel === "Alertas activas"}
         >
           {panel === "Menú" && <div className="mobilemenu">{sidebar}</div>}
           {panel === "Áreas de trabajo" && (
@@ -319,12 +346,12 @@ function App() {
               </button>
             </>
           )}
-          {panel === "Asistente" && (
+          {panel === "Asistente AURA" && (
             <Suspense fallback={loading}>
               <Chat mini reference={context} />
             </Suspense>
           )}
-          {panel === "Buscar expediente" && (
+          {panel === "Buscar referencia" && (
             <label className="input">
               <Search size={17} />
               <input
@@ -338,9 +365,9 @@ function App() {
               />
             </label>
           )}
-          {["Buscar expediente", "Alertas activas"].includes(panel) && (
+          {["Buscar referencia", "Alertas activas"].includes(panel) && (
             <div className="matches">
-              {(panel === "Buscar expediente" ? found : alerts).map((r) => (
+              {(panel === "Buscar referencia" ? found : alerts).map((r) => (
                 <button
                   key={r.ref}
                   className="option"
@@ -355,7 +382,7 @@ function App() {
                   <ArrowRight size={16} />
                 </button>
               ))}
-              {!(panel === "Buscar expediente" ? found : alerts).length && (
+              {!(panel === "Buscar referencia" ? found : alerts).length && (
                 <Empty>Sin resultados.</Empty>
               )}
             </div>

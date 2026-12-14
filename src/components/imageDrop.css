@@ -7,8 +7,8 @@
 }
 .dropTarget {
   border-radius: 13px;
-  border: 1px dashed #7463ae;
-  background: linear-gradient(110deg, #24203980, #1b1d2c99);
+  border: 1px dashed var(--border-strong);
+  background: linear-gradient(110deg, var(--soft), var(--soft));
   transition:
     background 0.16s,
     border-color 0.16s;
@@ -16,10 +16,10 @@
 .dropTarget:hover,
 .dropTarget.over {
   background: var(--tint);
-  border-color: var(--purple);
+  border-color: var(--accent);
 }
 .dropTarget.over {
-  box-shadow: 0 0 0 3px #aa96ff24;
+  box-shadow: 0 0 0 3px #0a55b824;
 }
 .dropTarget button {
   width: 100%;
@@ -44,7 +44,7 @@
   line-height: 1.5;
 }
 .dropTarget button b {
-  color: var(--purple);
+  color: var(--accent);
   font-weight: 600;
 }
 .uploadSymbol {
@@ -53,10 +53,10 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  color: var(--purple);
-  border: 1px solid #554681;
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
   border-radius: 13px;
-  background: #302947;
+  background: var(--tint);
 }
 .dropHint,
 .formatHelp,
@@ -71,7 +71,7 @@
 }
 .fileIntake summary {
   cursor: pointer;
-  color: var(--purple);
+  color: var(--accent);
   width: fit-content;
 }
 .fileIntake details p {

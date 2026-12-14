@@ -8,6 +8,8 @@ import {
   FileCheck2,
 } from "lucide-react";
 import { api } from "../services/api";
+import Book from "../components/Book";
+import type { Country } from "../domain/library";
 type Market = {
   name: string;
   edition: string;
@@ -80,7 +82,8 @@ const examples = [
 ];
 const external = { target: "_blank", rel: "noopener noreferrer" };
 export default function Markets({ seed }: { seed: string }) {
-  const [form, update] = useState({ ...initial, hs: seed });
+  const [form, update] = useState({ ...initial, hs: seed }),
+    [book, readBook] = useState<{ country: Country; hs: string }>();
   const [markets, set] = useState<Record<string, Market>>({}),
     [error, fail] = useState(""),
     [result, show] = useState<Result>(),
@@ -279,6 +282,13 @@ export default function Markets({ seed }: { seed: string }) {
                 SA {result.hs} · {result.lines.length} opciones nacionales. Sin
                 preferencia concedida ni cálculo de pago.
               </div>
+              <button className="btn" onClick={() =>
+                  readBook({ country: form.destination as Country, hs: result.hs })
+                }>
+                Leer el capítulo {result.hs.slice(0, 2)} de{" "}
+                {locations[form.destination as keyof typeof locations]}
+                <ArrowRight size={15} />
+              </button>
               {result.lines.slice(page * 4, page * 4 + 4).map((line) => (
                 <div key={line.code} className="marketLine">
                   <b>{line.code}</b>
@@ -334,6 +344,14 @@ export default function Markets({ seed }: { seed: string }) {
             ))}
           </div>
         </section>
+      )}
+      {book && (
+        <Book
+          country={book.country}
+          chapter={book.hs.slice(0, 2)}
+          focus={book.hs}
+          close={() => readBook(undefined)}
+        />
       )}
     </div>
   );

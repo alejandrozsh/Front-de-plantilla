@@ -109,7 +109,7 @@ export default function Chat({
       </aside>
       <section>
         <header>
-          <h2>Chat AURA</h2>
+          <h2>Asistente AURA</h2>
           {current.ref ? (
             <button
               disabled={busy}
@@ -120,15 +120,19 @@ export default function Chat({
               <X size={14} />
             </button>
           ) : (
-            <small>Consultas locales</small>
+            <small>Operaciones · Normativa · Clasificación</small>
           )}
         </header>
         <div className="messages" aria-live="polite">
           {!current.turns.length ? (
             <div className="welcome">
               <img width="48" src="/aura.svg" alt="" />
-              <h1>¿Qué quieres revisar?</h1>
-              <p>Consulta el estado de CREA o busca una referencia.</p>
+              <h1>¿En qué te ayudo?</h1>
+              <p>
+                {current.ref
+                  ? "Consulta este expediente o cualquier otro tema de la empresa."
+                  : "Operaciones de CREA, clasificación arancelaria y cambios en la normativa de México, España y EE. UU."}
+              </p>
               <div>
                 {(current.ref
                   ? [
@@ -139,8 +143,9 @@ export default function Chat({
                   : [
                       "Resumen de CREA",
                       "Archivos con más retraso",
-                      "Cumplimiento SLA",
                       "Clasifica café de Veracruz",
+                      "¿Cuándo se actualizó la tarifa de EE. UU.?",
+                      "Últimos cambios en la normativa de España",
                     ]
                 ).map((s) => (
                   <button className="btn" key={s} onClick={() => send(s)}>
@@ -153,7 +158,7 @@ export default function Chat({
             current.turns.map((m, i) => (
               <article key={i} className={m.role}>
                 {m.role === "assistant" && (
-                  <img src="/aura.svg" alt="AURA" width={23} />
+                  <img src="/aura.svg" alt="la empresa" width={23} />
                 )}
                 <div>
                   {m.content

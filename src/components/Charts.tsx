@@ -36,7 +36,7 @@ const labels = [
   "Fuera de SLA",
   "Cumplimiento SLA",
 ];
-const colors = ["#9981ff", "#ff7886", "#ffb35d", "#43d8b0"];
+const colors = ["#0a55b8", "#c2313f", "#d9800b", "#14946d"];
 export function Cards({ series, go }: { series: Series; go: Navigate }) {
   return (
     <section className="cards">
@@ -118,7 +118,7 @@ export function Activity({ series }: { series: Series }) {
     [show, toggle] = useState([true, true]);
   const values = [series.map((x) => x.created), series.map((x) => x.closed)];
   const max = Math.max(4, Math.ceil(Math.max(...values.flat()) / 20) * 20),
-    palette = ["#9980ff", "#3ddabb"];
+    palette = ["#0a55b8", "#14a37f"];
   const pos = (hover / (series.length - 1)) * 100;
   return (
     <section className="panel chart">
@@ -251,7 +251,7 @@ export function Donut({
       count: groups.slice(4).reduce((a, b) => a + b.count, 0),
     },
   ];
-  const palette = ["#9174ff", "#4ed7bc", "#6cafff", "#ffb962", "#495169"];
+  const palette = ["#0a55b8", "#14a37f", "#5aa7e6", "#e09a2c", "#94a3b8"];
   let offset = 0;
   return (
     <section className="panel donut">
