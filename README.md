@@ -4,7 +4,7 @@ Panel operativo de CREA construido con React, TypeScript y Vite. El único depar
 
 ## Ejecutar
 
-Usa Node 22.12 o posterior, [pnpm](https://pnpm.io) 10 y el [backend](https://github.com/alejandrozsh/Backend-de-plantilla) en 127.0.0.1:8000. El proyecto usa solo pnpm: no hay `package-lock.json` ni se usa npm. En esta carpeta ejecuta lo siguiente.
+Usa Node 22.12 o posterior, [pnpm](https://pnpm.io) 10. El proyecto usa solo pnpm: no hay `package-lock.json` ni se usa npm. En esta carpeta ejecuta lo siguiente.
 
 ```powershell
 pnpm install --frozen-lockfile
