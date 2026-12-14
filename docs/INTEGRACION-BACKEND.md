@@ -458,7 +458,7 @@ En IIS se hace lo mismo con URL Rewrite y ARR. La galería de pruebas no entra a
 
 ## 9. Colores y marca
 
-El tema es claro, con el azul de la empresa como referencia (no es el manual de marca). Todos los colores son variables en `:root` de `src/styles.css`:
+El tema es claro, con azul como color principal. Todos los colores son variables en `:root` de `src/styles.css`:
 
 | Variable | Valor | Uso |
 | --- | --- | --- |

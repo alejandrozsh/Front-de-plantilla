@@ -21,7 +21,7 @@ main.tsx ──► views/ ──► components/
 | Archivo | Qué contiene | Llama a |
 | --- | --- | --- |
 | `main.tsx` | Arranque y navegación. `modules`: menú lateral con los módulos grandes (Trazabilidad, asistentes, Configuración; aquí se agregan departamentos). `views`: pestañas de Trazabilidad en la barra superior, a la izquierda de «Buscar referencia» (Ctrl+K). Carga Experto y Chat bajo demanda. Usuario de demostración fijo | `useOperations` |
-| `styles.css` | Estilos globales y **todos los colores** en `:root` (tema claro con azul de la empresa de referencia) | |
+| `styles.css` | Estilos globales y **todos los colores** en `:root` (tema claro con azul como color principal) | |
 | **application/** | | |
 | `useOperations.ts` | Hook que pide la operación al abrir y cada N segundos; maneja error y recarga | `GET operations` |
 | **domain/** | | |

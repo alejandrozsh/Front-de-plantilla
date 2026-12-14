@@ -130,7 +130,7 @@ export default function Chat({
               <h1>¿En qué te ayudo?</h1>
               <p>
                 {current.ref
-                  ? "Consulta este expediente o cualquier otro tema de la empresa."
+                  ? "Consulta este expediente o cualquier otro tema de la operación."
                   : "Operaciones de CREA, clasificación arancelaria y cambios en la normativa de México, España y EE. UU."}
               </p>
               <div>
@@ -158,7 +158,7 @@ export default function Chat({
             current.turns.map((m, i) => (
               <article key={i} className={m.role}>
                 {m.role === "assistant" && (
-                  <img src="/aura.svg" alt="la empresa" width={23} />
+                  <img src="/aura.svg" alt="AURA" width={23} />
                 )}
                 <div>
                   {m.content
